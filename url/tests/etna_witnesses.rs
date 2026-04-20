@@ -7,7 +7,7 @@
 //! Fail).
 
 use url::etna::{
-    property_data_url_no_panic, property_parse_no_panic, property_pop_no_panic,
+    property_data_url_decode_length_bound, property_parse_no_panic, property_pop_no_panic,
     property_set_path_no_panic, property_set_query_preserves_path, PropertyResult,
 };
 
@@ -57,11 +57,13 @@ fn witness_set_query_preserves_path_case_sc_space_fragment() {
 // ---- data-url stray % ----
 
 #[test]
-fn witness_data_url_no_panic_case_stray_percent() {
-    // Non-base64 data URL with a '%' not followed by two hex digits.
+fn witness_data_url_decode_length_bound_case_stray_percent() {
+    // Non-base64 data URL body with a stray '%' at the end. Buggy decoder
+    // re-emits accumulated bytes on end-of-input, making output longer
+    // than the input body (e654efb).
     assert_pass(
-        property_data_url_no_panic("data:text/plain,hello%ZZworld".to_string()),
-        "witness_data_url_no_panic_case_stray_percent",
+        property_data_url_decode_length_bound("X%".to_string()),
+        "witness_data_url_decode_length_bound_case_stray_percent",
     );
 }
 

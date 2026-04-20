@@ -137,31 +137,58 @@ pub fn property_set_query_preserves_path(base: String) -> PropertyResult {
 }
 
 // --------------------------------------------------------------------
-// Property 6: data-url process never panics.
+// Property: non-base64 data URL decode length is bounded by the
+// post-comma body length.
 //
-// Bug: e654efb — Non-base64 data URLs with a stray '%' not followed by
-// two hex digits could cause an incorrect slice_start update. The
-// observable effect is process() panicking or returning wrong bytes
-// for some inputs. Invariant: process() never panics.
+// Bug: e654efb — stray '%' not followed by two hex digits left
+// slice_start unchanged, so the end-of-input write re-emitted bytes
+// that had already been written. Observable effect: decoded output
+// is longer than the input body.
+//
+// Invariant: for "data:text/plain,<body>" (no base64, no '#'),
+// decode_output.len() <= body.len(). This is a spec property for the
+// non-base64 path: each input byte contributes at most one output byte.
 
-pub fn property_data_url_no_panic(input: String) -> PropertyResult {
+pub fn property_data_url_decode_length_bound(body: String) -> PropertyResult {
+    if body.contains('#') {
+        return PropertyResult::Discard;
+    }
+    let input = {
+        let mut s = String::from("data:text/plain,");
+        s.push_str(&body);
+        s
+    };
     let res = panic::catch_unwind(AssertUnwindSafe(|| {
         let du = match data_url::DataUrl::process(&input) {
             Ok(du) => du,
             Err(_) => return PropertyResult::Discard,
         };
         let mut out: Vec<u8> = Vec::new();
-        let _ = du.decode(|chunk| -> Result<(), std::convert::Infallible> {
-            out.extend_from_slice(chunk);
-            Ok(())
-        });
+        if du
+            .decode(|chunk| -> Result<(), core::convert::Infallible> {
+                out.extend_from_slice(chunk);
+                Ok(())
+            })
+            .is_err()
+        {
+            return PropertyResult::Discard;
+        }
+        if out.len() > body.len() {
+            return PropertyResult::Fail(format!(
+                "decoded length {} > body length {} for body={:?} decoded={:?}",
+                out.len(),
+                body.len(),
+                body,
+                out
+            ));
+        }
         PropertyResult::Pass
     }));
     match res {
         Ok(r) => r,
         Err(e) => PropertyResult::Fail(format!(
-            "data_url::DataUrl::process panicked on {:?}: {}",
-            input,
+            "data_url decode panicked on body={:?}: {}",
+            body,
             panic_msg(&e)
         )),
     }
