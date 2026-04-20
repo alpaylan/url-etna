@@ -1,0 +1,61 @@
+# ETNA workload index for rust-url.
+#
+# One [[variant]] per injected mutation. Source of truth for variant -> property
+# mapping. Every other fact is derivable from the source tree:
+#   - ls patches/*.patch                            (patch-based variants)
+#   - grep -rn "pub fn property_" url/src/etna.rs   (property functions)
+#   - grep -rn "fn witness_.*_case_" url/tests/     (witness tests)
+#
+# Base commit for this workload is HEAD of main on this tree. Every
+# etna/<variant> branch is main + exactly one patch applied on top.
+
+name = "url"
+language = "Rust"
+
+[[variant]]
+name = "set_path_file_panic_a08aa2c_1"
+property = "SetPathNoPanic"
+injection = "patch"
+patch = "patches/set_path_file_panic_a08aa2c_1.patch"
+source_commit = "a08aa2c7bc9fb8a05517f4ed74d5e586069b97a9"
+witnesses = [
+    "witness_set_path_no_panic_case_file_empty",
+]
+frameworks = ["proptest", "quickcheck", "crabcheck", "hegel"]
+files = ["url/src/parser.rs"]
+
+[[variant]]
+name = "pop_empty_path_panic_3174ea5_1"
+property = "PopNoPanic"
+injection = "patch"
+patch = "patches/pop_empty_path_panic_3174ea5_1.patch"
+source_commit = "3174ea50f822eb63797776d7be1ae4418163c724"
+witnesses = [
+    "witness_pop_no_panic_case_empty_path_non_special",
+]
+frameworks = ["proptest", "quickcheck", "crabcheck", "hegel"]
+files = ["url/src/path_segments.rs"]
+
+[[variant]]
+name = "search_setter_trailing_space_67fc273_1"
+property = "SetQueryPreservesPath"
+injection = "patch"
+patch = "patches/search_setter_trailing_space_67fc273_1.patch"
+source_commit = "67fc2730b6585ea60f7da6987459c554775967af"
+witnesses = [
+    "witness_set_query_preserves_path_case_sc_space_fragment",
+]
+frameworks = ["proptest", "quickcheck", "crabcheck", "hegel"]
+files = ["url/src/lib.rs"]
+
+[[variant]]
+name = "data_url_slice_start_e654efb_1"
+property = "DataUrlDecodeLengthBound"
+injection = "patch"
+patch = "patches/data_url_slice_start_e654efb_1.patch"
+source_commit = "e654efb9c19732f680f14db43a673a726b834f42"
+witnesses = [
+    "witness_data_url_decode_length_bound_case_stray_percent",
+]
+frameworks = ["proptest", "quickcheck", "crabcheck", "hegel"]
+files = ["data-url/src/lib.rs"]
