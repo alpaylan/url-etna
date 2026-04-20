@@ -1,0 +1,15 @@
+diff --git a/url/src/lib.rs b/url/src/lib.rs
+index b08adc1..21cb56c 100644
+--- a/url/src/lib.rs
++++ b/url/src/lib.rs
+@@ -1659,9 +1659,7 @@ impl Url {
+             });
+         } else {
+             self.query_start = None;
+-            if fragment.is_none() {
+-                self.strip_trailing_spaces_from_opaque_path();
+-            }
++            self.strip_trailing_spaces_from_opaque_path();
+         }
+ 
+         self.restore_already_parsed_fragment(fragment);

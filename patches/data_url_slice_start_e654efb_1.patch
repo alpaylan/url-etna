@@ -1,0 +1,12 @@
+diff --git a/data-url/src/lib.rs b/data-url/src/lib.rs
+index 44966a1..8c8dc71 100644
+--- a/data-url/src/lib.rs
++++ b/data-url/src/lib.rs
+@@ -297,7 +297,6 @@ where
+             // before this special byte
+             if i > slice_start {
+                 write_bytes(&bytes[slice_start..i])?;
+-                slice_start = i;
+             }
+             // Then deal with the special byte.
+             match byte {

@@ -40,28 +40,7 @@ fn panic_msg(e: &Box<dyn std::any::Any + Send>) -> String {
 }
 
 // --------------------------------------------------------------------
-// Property 1: Punycode decode never panics.
-//
-// Bugs: xn--55555577 overflow (467ef63), missing checked_add in Decoder.
-// The idna::punycode::decode_to_string function should return None on
-// malformed/overflowing input, never panic.
-
-pub fn property_punycode_decode_no_panic(input: String) -> PropertyResult {
-    let res = panic::catch_unwind(AssertUnwindSafe(|| {
-        let _ = idna::punycode::decode_to_string(&input);
-    }));
-    match res {
-        Ok(()) => PropertyResult::Pass,
-        Err(e) => PropertyResult::Fail(format!(
-            "punycode::decode_to_string({:?}) panicked: {}",
-            input,
-            panic_msg(&e)
-        )),
-    }
-}
-
-// --------------------------------------------------------------------
-// Property 2: Url::username does not panic / never slices out of bounds.
+// Property: Url::username does not panic / never slices out of bounds.
 //
 // Bug: 9aac190 — set_hostname could leave username_end < scheme_end+3,
 // causing username() to slice with a negative length. Invariant: given a

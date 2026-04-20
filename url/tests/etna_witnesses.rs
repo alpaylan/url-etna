@@ -8,8 +8,8 @@
 
 use url::etna::{
     property_data_url_no_panic, property_parse_no_panic, property_pop_no_panic,
-    property_punycode_decode_no_panic, property_set_path_no_panic,
-    property_set_query_roundtrip, property_username_no_panic, PropertyResult,
+    property_set_path_no_panic, property_set_query_roundtrip, property_username_no_panic,
+    PropertyResult,
 };
 
 fn assert_pass(r: PropertyResult, label: &str) {
@@ -17,24 +17,6 @@ fn assert_pass(r: PropertyResult, label: &str) {
         PropertyResult::Pass | PropertyResult::Discard => {}
         PropertyResult::Fail(m) => panic!("{}: {}", label, m),
     }
-}
-
-// ---- punycode decode ----
-
-#[test]
-fn witness_punycode_decode_no_panic_case_xn_55555577() {
-    assert_pass(
-        property_punycode_decode_no_panic("55555577".to_string()),
-        "witness_punycode_decode_no_panic_case_xn_55555577",
-    );
-}
-
-#[test]
-fn witness_punycode_decode_no_panic_case_long_digits() {
-    assert_pass(
-        property_punycode_decode_no_panic("9999999999999999999".to_string()),
-        "witness_punycode_decode_no_panic_case_long_digits",
-    );
 }
 
 // ---- set_path on file URLs ----

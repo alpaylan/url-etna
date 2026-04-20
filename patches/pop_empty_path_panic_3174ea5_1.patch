@@ -1,0 +1,24 @@
+diff --git a/url/src/path_segments.rs b/url/src/path_segments.rs
+index e6363c5..b9087a4 100644
+--- a/url/src/path_segments.rs
++++ b/url/src/path_segments.rs
+@@ -136,9 +136,6 @@ impl PathSegmentsMut<'_> {
+     /// # run().unwrap();
+     /// ```
+     pub fn pop_if_empty(&mut self) -> &mut Self {
+-        if self.after_first_slash >= self.url.serialization.len() {
+-            return self;
+-        }
+         if self.url.serialization[self.after_first_slash..].ends_with('/') {
+             self.url.serialization.pop();
+         }
+@@ -151,9 +148,6 @@ impl PathSegmentsMut<'_> {
+     ///
+     /// Returns `&mut Self` so that method calls can be chained.
+     pub fn pop(&mut self) -> &mut Self {
+-        if self.after_first_slash >= self.url.serialization.len() {
+-            return self;
+-        }
+         let last_slash = self.url.serialization[self.after_first_slash..]
+             .rfind('/')
+             .unwrap_or(0);

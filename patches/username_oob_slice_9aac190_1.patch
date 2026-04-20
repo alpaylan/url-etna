@@ -1,0 +1,16 @@
+diff --git a/url/src/lib.rs b/url/src/lib.rs
+index b08adc1..d9e25aa 100644
+--- a/url/src/lib.rs
++++ b/url/src/lib.rs
+@@ -1053,9 +1053,8 @@ impl Url {
+     /// # run().unwrap();
+     /// ```
+     pub fn username(&self) -> &str {
+-        let scheme_separator_len = "://".len() as u32;
+-        if self.has_authority() && self.username_end > self.scheme_end + scheme_separator_len {
+-            self.slice(self.scheme_end + scheme_separator_len..self.username_end)
++        if self.has_authority() {
++            self.slice(self.scheme_end + ("://".len() as u32)..self.username_end)
+         } else {
+             ""
+         }

@@ -1,0 +1,21 @@
+From: ETNA
+Subject: [PATCH] inject set_path_file_panic_a08aa2c_1
+
+Re-introduces the bug fixed in a08aa2c ("Fix panic in set_path for file
+URLs"): the is_normalized_windows_drive_letter check sliced
+serialization[path_start + 1..] without checking that serialization was
+longer than path_start, causing a byte-index panic for file URLs whose
+serialization becomes empty after the path_start truncation (e.g.
+`url.set_path("foo")` on `Url::parse("file:").unwrap()`).
+
+diff --git a/url/src/parser.rs b/url/src/parser.rs
+--- a/url/src/parser.rs
++++ b/url/src/parser.rs
+@@ -1289,7 +1289,6 @@ impl<'a> Parser<'a> {
+                     _ => {
+                         self.check_url_code_point(c, &input);
+                         if scheme_type.is_file()
+-                            && self.serialization.len() > path_start
+                             && is_normalized_windows_drive_letter(
+                                 &self.serialization[path_start + 1..],
+                             )
