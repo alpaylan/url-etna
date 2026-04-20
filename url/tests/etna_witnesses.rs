@@ -8,7 +8,7 @@
 
 use url::etna::{
     property_data_url_no_panic, property_parse_no_panic, property_pop_no_panic,
-    property_set_path_no_panic, property_set_query_roundtrip, PropertyResult,
+    property_set_path_no_panic, property_set_query_preserves_path, PropertyResult,
 };
 
 fn assert_pass(r: PropertyResult, label: &str) {
@@ -44,13 +44,13 @@ fn witness_pop_no_panic_case_empty_path_non_special() {
 // ---- set_query trailing-space roundtrip ----
 
 #[test]
-fn witness_set_query_roundtrip_case_non_special() {
-    // Non-special URL with an opaque path ending in spaces. set_query with
-    // a fragment pending used to strip those trailing spaces, breaking the
-    // roundtrip.
+fn witness_set_query_preserves_path_case_sc_space_fragment() {
+    // Non-special URL whose opaque path ends with trailing spaces, followed
+    // by a fragment. Clearing the query used to strip those trailing spaces
+    // from the path (67fc273).
     assert_pass(
-        property_set_query_roundtrip("non-special:opaque ".to_string(), "q".to_string()),
-        "witness_set_query_roundtrip_case_non_special",
+        property_set_query_preserves_path("sc:space  ?query#fragment".to_string()),
+        "witness_set_query_preserves_path_case_sc_space_fragment",
     );
 }
 

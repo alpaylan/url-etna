@@ -101,36 +101,27 @@ pub fn property_set_path_no_panic(base: String, new_path: String) -> PropertyRes
 }
 
 // --------------------------------------------------------------------
-// Property 5: Url::set_query preserves fragment and yields a roundtrippable
-// serialization for non-special URLs.
+// Property: Url::set_query(None) preserves the URL's opaque path.
 //
-// Bug: 67fc273 — set_query on a non-special URL with a pending fragment
-// would strip trailing spaces from the opaque path, corrupting the path.
-// Invariant: after set_query(Some(q)), the URL must parse back to an
-// equivalent URL (url.as_str() parses and round-trips).
+// Bug: 67fc273 — clearing the query on a non-special URL that had a
+// fragment would strip trailing spaces from the opaque path. Invariant:
+// url.set_query(None) must not change url.path().
 
-pub fn property_set_query_roundtrip(base: String, q: String) -> PropertyResult {
+pub fn property_set_query_preserves_path(base: String) -> PropertyResult {
     let res = panic::catch_unwind(AssertUnwindSafe(|| {
         let mut url = match Url::parse(&base) {
             Ok(u) => u,
             Err(_) => return PropertyResult::Discard,
         };
-        url.set_query(Some(&q));
-        let s1 = url.as_str().to_string();
-        let reparsed = match Url::parse(&s1) {
-            Ok(u) => u,
-            Err(e) => {
-                return PropertyResult::Fail(format!(
-                    "after set_query, as_str={:?} failed to reparse: {:?}",
-                    s1, e
-                ));
-            }
-        };
-        if reparsed.as_str() != s1 {
+        let path_before = url.path().to_string();
+        url.set_query(None);
+        let path_after = url.path().to_string();
+        if path_before != path_after {
             return PropertyResult::Fail(format!(
-                "roundtrip mismatch: set_query result {:?} reparses to {:?}",
-                s1,
-                reparsed.as_str()
+                "set_query(None) changed path: before={:?} after={:?} url={:?}",
+                path_before,
+                path_after,
+                url.as_str()
             ));
         }
         PropertyResult::Pass
@@ -138,9 +129,8 @@ pub fn property_set_query_roundtrip(base: String, q: String) -> PropertyResult {
     match res {
         Ok(r) => r,
         Err(e) => PropertyResult::Fail(format!(
-            "set_query panicked on base={:?} q={:?}: {}",
+            "set_query(None) panicked on base={:?}: {}",
             base,
-            q,
             panic_msg(&e)
         )),
     }
