@@ -101,11 +101,15 @@ pub fn property_set_path_no_panic(base: String, new_path: String) -> PropertyRes
 }
 
 // --------------------------------------------------------------------
-// Property: Url::set_query(None) preserves the URL's opaque path.
+// Property: on a non-special URL with a fragment, Url::set_query(None)
+// preserves the opaque path.
 //
-// Bug: 67fc273 — clearing the query on a non-special URL that had a
-// fragment would strip trailing spaces from the opaque path. Invariant:
-// url.set_query(None) must not change url.path().
+// Bug: 67fc273 — clearing the query would unconditionally strip trailing
+// spaces from the opaque path; the fix guards the strip with
+// `if fragment.is_none()`. So the invariant holds only when a fragment
+// is present (the WHATWG spec keeps the opaque path bytes intact in that
+// case). URLs without a fragment are discarded to avoid flagging
+// spec-conforming trailing-space stripping.
 
 pub fn property_set_query_preserves_path(base: String) -> PropertyResult {
     let res = panic::catch_unwind(AssertUnwindSafe(|| {
@@ -113,6 +117,9 @@ pub fn property_set_query_preserves_path(base: String) -> PropertyResult {
             Ok(u) => u,
             Err(_) => return PropertyResult::Discard,
         };
+        if url.fragment().is_none() {
+            return PropertyResult::Discard;
+        }
         let path_before = url.path().to_string();
         url.set_query(None);
         let path_after = url.path().to_string();
