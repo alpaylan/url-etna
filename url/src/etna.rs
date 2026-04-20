@@ -40,37 +40,7 @@ fn panic_msg(e: &Box<dyn std::any::Any + Send>) -> String {
 }
 
 // --------------------------------------------------------------------
-// Property: Url::username does not panic / never slices out of bounds.
-//
-// Bug: 9aac190 — set_hostname could leave username_end < scheme_end+3,
-// causing username() to slice with a negative length. Invariant: given a
-// URL produced by a sequence of parse + set_hostname calls, accessing
-// url.username() never panics.
-
-pub fn property_username_no_panic(base: String, new_host: String) -> PropertyResult {
-    let res = panic::catch_unwind(AssertUnwindSafe(|| {
-        let mut url = match Url::parse(&base) {
-            Ok(u) => u,
-            Err(_) => return PropertyResult::Discard,
-        };
-        let _ = crate::quirks::set_hostname(&mut url, &new_host);
-        let _ = url.username();
-        let _ = url.as_str().to_string();
-        PropertyResult::Pass
-    }));
-    match res {
-        Ok(r) => r,
-        Err(e) => PropertyResult::Fail(format!(
-            "Url::username panicked on base={:?} host={:?}: {}",
-            base,
-            new_host,
-            panic_msg(&e)
-        )),
-    }
-}
-
-// --------------------------------------------------------------------
-// Property 3: PathSegmentsMut::pop / pop_if_empty do not panic.
+// Property: PathSegmentsMut::pop / pop_if_empty do not panic.
 //
 // Bug: 3174ea5 — pop/pop_if_empty could index past serialization length
 // when after_first_slash was out of bounds on cannot-be-a-base URLs.

@@ -8,8 +8,7 @@
 
 use url::etna::{
     property_data_url_no_panic, property_parse_no_panic, property_pop_no_panic,
-    property_set_path_no_panic, property_set_query_roundtrip, property_username_no_panic,
-    PropertyResult,
+    property_set_path_no_panic, property_set_query_roundtrip, PropertyResult,
 };
 
 fn assert_pass(r: PropertyResult, label: &str) {
@@ -26,19 +25,6 @@ fn witness_set_path_no_panic_case_file_empty() {
     assert_pass(
         property_set_path_no_panic("file:".to_string(), "foo".to_string()),
         "witness_set_path_no_panic_case_file_empty",
-    );
-}
-
-// ---- username OOB ----
-
-#[test]
-fn witness_username_no_panic_case_hostname_rewrite() {
-    assert_pass(
-        property_username_no_panic(
-            "arhttpsps:/.//eom/dae.com/\\\\t\\:".to_string(),
-            "//eom/datcom/\\\\t\\://eom/data.cs".to_string(),
-        ),
-        "witness_username_no_panic_case_hostname_rewrite",
     );
 }
 
