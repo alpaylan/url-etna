@@ -222,6 +222,8 @@ mod slicing;
 #[doc(hidden)]
 pub mod quirks;
 
+pub mod etna;
+
 /// A parsed URL record.
 #[derive(Clone)]
 pub struct Url {
