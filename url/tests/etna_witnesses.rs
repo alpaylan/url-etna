@@ -31,12 +31,13 @@ fn witness_set_path_no_panic_case_file_empty() {
 // ---- path_segments_mut pop ----
 
 #[test]
-fn witness_pop_no_panic_case_cannot_be_base() {
-    // A cannot-be-a-base URL. pop()/pop_if_empty() on a URL whose path
-    // index is past the serialization length used to panic (3174ea5).
+fn witness_pop_no_panic_case_empty_path_non_special() {
+    // Non-special URL parsed from "m://" has an empty path after the
+    // authority. pop()/pop_if_empty() on after_first_slash past the
+    // serialization length used to panic (3174ea5).
     assert_pass(
-        property_pop_no_panic("data:".to_string()),
-        "witness_pop_no_panic_case_cannot_be_base",
+        property_pop_no_panic("m://".to_string()),
+        "witness_pop_no_panic_case_empty_path_non_special",
     );
 }
 
