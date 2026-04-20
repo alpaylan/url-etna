@@ -1,0 +1,22 @@
+From: ETNA
+Subject: [PATCH] inject punycode_decode_overflow_467ef63_1
+
+Re-introduces the bug fixed in 467ef639 ("fix panic on xn--55555577"):
+integer overflow in the Decoder's inner variable-length integer loop can
+panic under debug_assertions. Replaces the checked_mul/checked_add with
+raw arithmetic on the `i` accumulator.
+
+diff --git a/idna/src/punycode.rs b/idna/src/punycode.rs
+--- a/idna/src/punycode.rs
++++ b/idna/src/punycode.rs
+@@ -210,8 +210,8 @@ impl Decoder {
+                 } else {
+                     return Err(());
+                 };
+-                let product = digit.checked_mul(weight).ok_or(())?;
+-                i = i.checked_add(product).ok_or(())?;
++                let product = digit * weight;
++                i += product;
+                 let t = if k <= bias {
+                     T_MIN
+                 } else if k >= bias + T_MAX {
