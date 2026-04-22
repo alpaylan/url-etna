@@ -3,3 +3,6 @@ Cargo.lock
 /.cargo/config
 progress.jsonl
 .hegel/
+.marauders/
+.migration-cache/
+etna.log
