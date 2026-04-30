@@ -4,12 +4,7 @@
     {
       "Command": {
         "command": "cargo",
-        "args": [
-          "build",
-          "--release",
-          "--bin",
-          "etna"
-        ],
+        "args": ["build", "--release", "--bin", "etna", "--package", "url"],
         "run_at": "${workload_path}"
       }
     }
@@ -19,15 +14,8 @@
       {
         "Command": {
           "command": "${workload_path}/target/release/etna",
-          "args": [
-            "${strategy}",
-            "${property}"
-          ],
-          "params": [
-            "workload_path",
-            "property",
-            "strategy"
-          ]
+          "args": ["${strategy}", "${property}"],
+          "params": ["workload_path", "property", "strategy"]
         }
       }
     ]
