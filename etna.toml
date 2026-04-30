@@ -1,5 +1,6 @@
 name = "url"
 language = "rust"
+strategies = ["proptest", "quickcheck", "crabcheck", "hegel"]
 crate = "url"
 base_commit = "8fe3bd557af7a8688a76f812a92727221038abb8"
 
