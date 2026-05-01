@@ -37,7 +37,7 @@ proptest = "1.11.0"
 quickcheck = { git = "https://github.com/alpaylan/quickcheck.git", branch = "master", features = ["etna"] }
 crabcheck = { git = "https://github.com/alpaylan/crabcheck.git", branch = "main" }
 hegeltest = "0.3.7"
-rand = "0.9"
+rand = "0.10"
 
 [features]
 default = ["std"]
