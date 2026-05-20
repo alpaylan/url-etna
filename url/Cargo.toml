@@ -29,15 +29,8 @@ wasm-bindgen-test = "0.3"
 form_urlencoded = { version = "1.2.2", path = "../form_urlencoded", default-features = false, features = ["alloc"] }
 idna = { version = "1.1.0", path = "../idna", default-features = false, features = ["alloc", "compiled_data"] }
 percent-encoding = { version = "2.3.2", path = "../percent_encoding", default-features = false, features = ["alloc"] }
-data-url = { version = "0.3.2", path = "../data-url" }
 serde = { version = "1.0", optional = true, default-features = false }
 serde_derive = { version = "1.0", optional = true, default-features = false }
-# ETNA framework dependencies — linked by src/bin/etna.rs.
-proptest = "1.11.0"
-quickcheck = { git = "https://github.com/alpaylan/quickcheck.git", branch = "master", features = ["etna"] }
-crabcheck = { git = "https://github.com/alpaylan/crabcheck.git", branch = "main" }
-hegeltest = "0.3.7"
-rand = "0.9"
 
 [features]
 default = ["std"]
@@ -59,10 +52,6 @@ harness = false
 name = "parse_url"
 path = "benches/parse_url.rs"
 harness = false
-
-[[bin]]
-name = "etna"
-path = "src/bin/etna.rs"
 
 [package.metadata.docs.rs]
 features = ["serde"]

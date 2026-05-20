@@ -7,8 +7,3 @@ members = [
   "data-url",
   "url_debug_tests",
 ]
-
-# ETNA: keep debug assertions on in release so punycode / parser overflow
-# invariants still panic when a mutation violates them.
-[profile.release]
-debug-assertions = true
